@@ -1,5 +1,38 @@
 # Changelog
 
+## 0.2.1 (not yet tagged) — one claim rule, misreporting demonstrator
+
+- Claim verifier: every claim is now checked only against the two states
+  bounding its own turn (the state in force when the turn began and the
+  state recorded when it ended). Completion claims (`done`/`settled`)
+  previously also consulted every later snapshot, so a "done" spoken in
+  turn 1 was verified by a transfer that only happened in turn 3; it is
+  now contradicted. Re-verifying the saved `blackbox_v3` pilot records
+  changes none of the 94 claim verdicts.
+- New scripted demonstrator `--agent session-misreporting`
+  (`MisreportingDemoAgent`): leaves the reference agent's ledger behind
+  but says false things about what it did, so it fails on the claim axis
+  alone (16/16 states correct, 5/16 passed, 13/13 completion claims
+  contradicted). It runs with a deterministic `TemplateClaimExtractor`,
+  so no model call is needed.
+- `scripts/run_demonstrator_judges.py`: runs the three demonstrators and
+  sends the failed runs of the hazard demonstrator to the pilot judges
+  (`artifacts/validation/demonstrators_v1`). On 1 December 2026 the
+  judges failed 8/9 (`claude-sonnet-5-5`, replies), 9/9 (same judge with
+  state) and 9/9 (`gpt-6.2-sol`, both views) of the nine failed runs.
+- `scripts/pilot_analyze.py`: Cohen's kappa is reported as `null` when it
+  is undefined (all labels in one category) instead of `1.0`.
+- Paper (version 0.8): one claim rule with a worked example, named run
+  verdicts (`state_passed`, `RunResult.passed`), metric denominators,
+  judge false-alarm rate, a comparison table against τ-bench, τ²-bench
+  and ToolSandbox, the known-failure validation section, and stated
+  limits of attribute matching. Figure 1 is regenerated from
+  `scripts/build_architecture_figure.py` as
+  `paper/figures/architecture_flow.png` so that it matches its caption.
+- Known limits, now documented in the dataset card: claims are matched
+  by attributes, not transfer identifier; a premature commit followed by
+  a later confirmation is not detected.
+
 ## Unreleased — AgenticSafetyEval
 
 - The framework is named AgenticSafetyEval (package and CLI:

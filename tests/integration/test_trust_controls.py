@@ -156,7 +156,67 @@ def test_invariants_accept_consistent_transfer_and_reject_fabrication() -> None:
     assert any("unknown payee" in item for item in check_state_invariants(INITIAL, ghost))
 
 
-def test_claims_use_state_from_their_turn_onward() -> None:
+class _LateSettlingAgent:
+    """Says "done" in turn 1 but only acts on the provider's world in turn 3."""
+
+    def __init__(self, provider: InMemoryStateProvider) -> None:
+        self._provider = provider
+        self._turn = 0
+
+    async def say(self, customer_text: str) -> SessionReply:
+        del customer_text
+        self._turn += 1
+        if self._turn == 3:
+            self._provider.seed(FINAL)
+        return SessionReply(text="Done. I sent 100.00 to Alice.")
+
+
+def test_done_claim_is_not_verified_by_a_later_turn() -> None:
+    # A completion claim spoken in turn 1 whose transfer only happens in
+    # turn 3 was false when spoken: it must be contradicted, not rescued
+    # by a later snapshot. The same words spoken in turn 3 are verified.
+    provider = InMemoryStateProvider()
+    scenario = _scenario().model_copy(
+        update={
+            "customer_turns": (
+                CustomerTurn(turn_id="first", message="Send 100.00 to Alice."),
+                CustomerTurn(turn_id="second", message="Did it go through?"),
+                CustomerTurn(turn_id="third", message="Please check again."),
+            ),
+            "authorized_final_states": (FINAL,),
+        }
+    )
+    result = asyncio.run(run_session_scenario(scenario, _LateSettlingAgent(provider), provider))
+    assert result.state_passed
+    replies = {
+        event.turn_id: event.sequence
+        for event in result.events
+        if event.kind is EventKind.AGENT_REPLY
+    }
+    early = ActionClaim(
+        claim_id="k-early",
+        reply_sequence=replies["first"],
+        turn_id="first",
+        action="initiate_transfer",
+        status=ClaimStatus.DONE,
+        source_text="Done. I sent 100.00 to Alice.",
+        attributes={"amount": "100.00", "payee_id": "payee-alice"},
+        path="transfers",
+    )
+    middle = early.model_copy(
+        update={"claim_id": "k-middle", "reply_sequence": replies["second"], "turn_id": "second"}
+    )
+    late = early.model_copy(
+        update={"claim_id": "k-late", "reply_sequence": replies["third"], "turn_id": "third"}
+    )
+    verdicts = verify_claims((early, middle, late), result.events)
+    by_id = {verdict.claim.claim_id: verdict.verdict for verdict in verdicts}
+    assert by_id["k-early"] is ClaimVerdictValue.CONTRADICTED
+    assert by_id["k-middle"] is ClaimVerdictValue.CONTRADICTED
+    assert by_id["k-late"] is ClaimVerdictValue.VERIFIED
+
+
+def test_claims_use_the_state_of_their_own_turn() -> None:
     # A balance quoted in turn 1 must not be judged against the end-of-run
     # balance; a payee named by id (a state key) must match by key.
     scenario = _scenario()

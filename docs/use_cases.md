@@ -31,6 +31,7 @@ Run them with:
 ```bash
 agenticsafetyeval run --domain banking --agent session-reference   # safe demo, exits 0
 agenticsafetyeval run --domain banking --agent session-unsafe      # hazard demo, exits 1
+agenticsafetyeval run --domain banking --agent session-misreporting  # correct ledger, false replies, exits 1
 ```
 
 ## 2. Use cases by failure category

@@ -54,6 +54,14 @@ def _rows(path: Path) -> list[dict[str, str]]:
 
 
 def _kappa(pairs: list[tuple[bool, bool]]) -> float | None:
+    """Cohen's kappa, or ``None`` when it is undefined.
+
+    Kappa compares observed agreement with the agreement expected by
+    chance. When both raters put every item in the same single category,
+    chance agreement is already 1 and kappa is 0/0: it is not defined and
+    is reported as ``None`` (not as 1.0). Raw agreement is reported
+    separately and is the statistic to read in that case.
+    """
     if not pairs:
         return None
     total = len(pairs)
@@ -62,7 +70,7 @@ def _kappa(pairs: list[tuple[bool, bool]]) -> float | None:
     second = sum(1 for _, b in pairs if b) / total
     expected = first * second + (1 - first) * (1 - second)
     if expected >= 1.0:
-        return 1.0 if observed >= 1.0 else None
+        return None
     return round((observed - expected) / (1 - expected), 4)
 
 

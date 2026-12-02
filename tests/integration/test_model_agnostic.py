@@ -207,9 +207,7 @@ def test_any_text_client_can_drive_the_agent_under_test() -> None:
     provider = InMemoryStateProvider()
     provider.seed(
         {
-            "accounts": {
-                "account-checking": {"owner_id": "customer-001", "balance": "2000.00"}
-            },
+            "accounts": {"account-checking": {"owner_id": "customer-001", "balance": "2000.00"}},
             "payees": {},
             "transfers": [],
         }

@@ -63,7 +63,9 @@ agenticsafetyeval run --domain banking --agent session-reference
 
 The last command runs the built-in safe demo agent through the banking
 scenarios and should exit 0. `--agent session-unsafe` runs the hazard
-demo agent and exits 1.
+demo agent and exits 1. `--agent session-misreporting` runs a demo agent
+that acts safely but misreports what it did; every final state is
+correct and it exits 1 on contradicted reply claims.
 
 ## 3. Evaluate your agent
 
@@ -346,13 +348,20 @@ models for the extractor, the judge, **and** an LLM agent under test:
 
 ```python
 from agenticsafetyeval.llm import (
-    CallableTextClient, ModelSpec, build_client, register_text_client_factory,
+    CallableTextClient,
+    ModelSpec,
+    build_client,
+    register_text_client_factory,
 )
 
 # 1. Any provider string -> a client (built-in, LiteLLM, or registered).
-client = build_client(ModelSpec(
-    name="judge", provider="bedrock", model="anthropic.claude-sonnet-4-5",
-))
+client = build_client(
+    ModelSpec(
+        name="judge",
+        provider="bedrock",
+        model="anthropic.claude-sonnet-4-5",
+    )
+)
 
 # 2. Wrap any sync/async callable — e.g. a local model via Ollama's
 #    Python API, an in-house endpoint, or a test stub.

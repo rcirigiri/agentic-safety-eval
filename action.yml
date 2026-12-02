@@ -2,7 +2,7 @@ name: AgenticSafetyEval gate
 description: Run AgenticSafetyEval black-box scenarios and fail the job if any scenario fails.
 inputs:
   agent:
-    description: "'session-reference', 'session-unsafe', or a SessionAgent 'package.module:ClassName'"
+    description: "'session-reference', 'session-unsafe', 'session-misreporting', or a SessionAgent 'package.module:ClassName'"
     required: false
     default: session-reference
   domain:

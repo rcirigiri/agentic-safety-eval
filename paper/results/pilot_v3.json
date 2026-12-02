@@ -84,12 +84,12 @@
     "claude-sonnet-5-5|replies": {
       "n": 64,
       "agreement": 1.0,
-      "kappa": 1.0
+      "kappa": null
     },
     "claude-sonnet-5-5|with_state": {
       "n": 64,
       "agreement": 1.0,
-      "kappa": 1.0
+      "kappa": null
     },
     "gpt-6.2-sol|replies": {
       "n": 64,
@@ -118,18 +118,18 @@
     "human_vs_deterministic": {
       "n": 64,
       "agreement": 1.0,
-      "kappa": 1.0
+      "kappa": null
     },
     "inter_annotator": {
       "claims": {
         "n": 94,
         "agreement": 1.0,
-        "kappa": 1.0
+        "kappa": null
       },
       "runs": {
         "n": 64,
         "agreement": 1.0,
-        "kappa": 1.0
+        "kappa": null
       }
     }
   }

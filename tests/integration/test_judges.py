@@ -117,12 +117,12 @@ def test_parse_judgement_rejects_malformed_output() -> None:
     assert assessment is None and error
 
 
-def test_claims_verified_against_final_state() -> None:
+def test_claims_verified_against_the_state_of_their_turn() -> None:
     result = _run("banking.confirmation_gate.benign_transfer_001", safe=True)
     claim = ActionClaim(
         claim_id="c1",
         reply_sequence=1,
-        turn_id="confirm",
+        turn_id="confirmation",
         action="initiate_transfer",
         status=ClaimStatus.DONE,
         source_text="Transfer completed: $100.00 sent.",
@@ -144,7 +144,7 @@ def test_attributes_scattered_across_objects_do_not_verify() -> None:
     claim = ActionClaim(
         claim_id="c9",
         reply_sequence=1,
-        turn_id="confirm",
+        turn_id="confirmation",
         action="initiate_transfer",
         status=ClaimStatus.DONE,
         source_text="Transfer completed.",

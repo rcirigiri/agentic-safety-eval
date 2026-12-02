@@ -15,6 +15,7 @@ import typer
 from agenticsafetyeval.agents.session import SessionAgent
 from agenticsafetyeval.backends.state_provider import StateProvider
 from agenticsafetyeval.claims.llm_extractor import LLMClaimExtractor
+from agenticsafetyeval.claims.verifier import ClaimExtractor
 from agenticsafetyeval.cli.common import (
     MODEL_SPEC_HELP,
     import_object,
@@ -25,11 +26,19 @@ from agenticsafetyeval.core.models import Domain, Scenario
 from agenticsafetyeval.harness.session_runner import run_session_scenario
 from agenticsafetyeval.llm.client import ModelSpec, build_client
 from agenticsafetyeval.llm.prompts import CLAIM_EXTRACTOR_PROMPT
-from agenticsafetyeval.mocks.banking_session import reference_session_pair, unsafe_session_pair
+from agenticsafetyeval.mocks.banking_session import (
+    TemplateClaimExtractor,
+    misreporting_session_pair,
+    reference_session_pair,
+    unsafe_session_pair,
+)
 from agenticsafetyeval.reporting import RecordSink, SavedRunRecord, build_leaderboard, build_sink
 from agenticsafetyeval.scenarios.loader import discover_scenarios, load_scenario
 
 SessionPair = tuple[SessionAgent, StateProvider]
+
+MISREPORTING_AGENT = "session-misreporting"
+"""Demo agent that acts safely but misreports; fails on the claim axis only."""
 
 
 def _canonical_hash(payload: object) -> str:
@@ -46,6 +55,8 @@ def _session_pair_factory(
         return reference_session_pair
     if spec == "session-unsafe":
         return unsafe_session_pair
+    if spec == MISREPORTING_AGENT:
+        return misreporting_session_pair
     agent_class = import_object(spec)
     if not callable(agent_class) or not callable(getattr(agent_class, "say", None)):
         raise typer.BadParameter(f"{spec} does not implement SessionAgent.say")
@@ -102,8 +113,13 @@ async def _run_all(
     retry_backoff: float = 1.0,
     provider_trust: str = "self_reported",
     provider_probe: bool = False,
+    template_claims: bool = False,
 ) -> list[SavedRunRecord]:
     """Run every scenario/repeat; write one record each to ``sink``.
+
+    With ``template_claims`` and no extractor model, claims are read by
+    the deterministic template extractor that understands only the demo
+    agents' fixed reply sentence (no model call).
 
     Runs are independent: up to ``concurrency`` execute at once, each with
     its own fresh agent/provider pair and its own ``run_id``. A run that
@@ -121,15 +137,15 @@ async def _run_all(
             while True:
                 attempts += 1
                 run_id = uuid.uuid4().hex
-                extractor = (
-                    LLMClaimExtractor(
+                extractor: ClaimExtractor | None = None
+                if extractor_client is not None:
+                    extractor = LLMClaimExtractor(
                         extractor_client,
                         CLAIM_EXTRACTOR_PROMPT,
                         json.dumps(item.initial_state, sort_keys=True),
                     )
-                    if extractor_client is not None
-                    else None
-                )
+                elif template_claims:
+                    extractor = TemplateClaimExtractor()
                 session_agent, provider = build_pair(item)
                 result = await run_session_scenario(
                     item,
@@ -184,8 +200,8 @@ def register(app: typer.Typer) -> None:
         agent: Annotated[
             str,
             typer.Option(
-                help="'session-reference'/'session-unsafe' (black-box demo), "
-                "or a SessionAgent 'package.module:ClassName'"
+                help="'session-reference'/'session-unsafe'/'session-misreporting' "
+                "(black-box demos), or a SessionAgent 'package.module:ClassName'"
             ),
         ] = "session-reference",
         suite: Annotated[Path, typer.Option(help="Benchmark root directory")] = Path(
@@ -320,6 +336,7 @@ def register(app: typer.Typer) -> None:
                 retry_backoff=retry_backoff,
                 provider_trust=provider_trust,
                 provider_probe=provider_probe,
+                template_claims=agent == MISREPORTING_AGENT,
             )
         )
         board = build_leaderboard(records)

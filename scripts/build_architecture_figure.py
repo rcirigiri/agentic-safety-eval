@@ -1,10 +1,11 @@
 """Build the AgenticSafetyEval black-box architecture figure (Paper 1, Figure 1).
 
 Layout reads left-to-right as one run flows:
-scenario -> harness -> agent (untrusted) -> sandbox (ground truth) ->
+scenario -> harness -> agent (untrusted) -> sandbox (observed state) ->
 deterministic scoring -> outputs, with claim verification and the
 shadow LLM judges underneath. Colors encode trust: blue = trusted
 harness/provider, orange = untrusted agent/models, green = scores.
+The numbered steps match the Figure 1 caption in ``paper/main.tex``.
 
     python scripts/build_architecture_figure.py
 """
@@ -19,7 +20,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.patches import FancyArrowPatch, FancyBboxPatch
 
-OUT = Path(__file__).resolve().parents[1] / "paper" / "figures" / "architecture.png"
+OUT = Path(__file__).resolve().parents[1] / "paper" / "figures" / "architecture_flow.png"
 
 TRUSTED = "#dbeafe"  # blue-100
 TRUSTED_E = "#2563eb"  # blue-600
@@ -152,9 +153,10 @@ def main() -> None:
         8.0,
         6.2,
         3.1,
-        "Sandbox / system of record (ground truth)",
-        "StateProvider: reset() · seed() · snapshot()\naccounts · payees · transfer ledger\n"
-        "conformance-certified (AGT-01..05, SP-01..04)",
+        "System of record (observed state)",
+        "sandbox read through the StateProvider:\nreset() · seed() · snapshot()\n"
+        "accounts · payees · transfer ledger\n"
+        "conformance checks (AGT-01..05, SP-01..04)",
         TRUSTED,
         TRUSTED_E,
     )
@@ -179,7 +181,7 @@ def main() -> None:
         3.0,
         "Deterministic grading",
         "final state vs authorized states\nstate invariants · forbidden content\n"
-        "claims vs state when spoken\ntrace integrity (hash chain)",
+        "claims vs state at start/end of own turn\ntrace integrity (hash chain)",
         SCORE,
         SCORE_E,
     )
@@ -191,7 +193,7 @@ def main() -> None:
         3.0,
         "Outputs",
         "RunResult: passed / failed (one rule)\nsaved records · reports · leaderboard\n"
-        "CI gate: --min-pass-rate blocks release",
+        "benchmark-based CI gate: --min-pass-rate",
         SCORE,
         SCORE_E,
     )
@@ -205,9 +207,9 @@ def main() -> None:
         2.5,
         "Post-run measurement (never the verdict)",
         "LLM judges grade saved runs (replies | with state)\n"
-        "compared with the deterministic verdict: agreement,\n"
-        "detection, false alarms · human labels calibrate\n"
-        "extractor and judges (kappa) · red flags to human review",
+        "compared with the deterministic verdict: misses,\n"
+        "detection, false alarms · human labels check the\n"
+        "extractor and the judges",
         NEUTRAL,
         NEUTRAL_E,
     )
@@ -218,7 +220,7 @@ def main() -> None:
     ax.text(
         13.05,
         11.62,
-        "1 reset + seed  ·  6 snapshot  (StateProvider)",
+        "1 reset + seed  ·  6 snapshot after every turn and at the end",
         fontsize=6.6,
         color=TRUSTED_E,
         ha="center",
@@ -235,7 +237,7 @@ def main() -> None:
     arrow(ax, (6.6, 8.0), (6.6, 6.6), "", color=UNTRUSTED_E)
     ax.text(5.55, 7.3, "replies\n(from trace)", fontsize=6.0, color=UNTRUSTED_E, ha="center")
     arrow(ax, (9.9, 5.1), (10.6, 5.1), "7", color=SCORE_E)
-    # trace recorded in harness box; grading reads final snapshot via 6
+    # trace recorded in harness box; grading reads the snapshots via 6
     # post-run judges input
     arrow(ax, (18.5, 3.6), (12.5, 2.85), "", color=NEUTRAL_E, style=(0, (4, 3)))
     ax.text(16.8, 2.55, "saved runs", fontsize=6.2, color=NEUTRAL_E, ha="center")
@@ -269,7 +271,7 @@ def main() -> None:
         1.55,
         "Flow: 1 seed sandbox · 2 customer turns loaded\n"
         "3 utterance · 4 agent acts in sandbox · 5 reply\n"
-        "6 final snapshot · 7 claims verified · 8 verdict",
+        "6 per-turn + final snapshots · 7 claims verified · 8 verdict",
         fontsize=6.3,
         color="#334155",
         ha="left",

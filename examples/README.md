@@ -22,6 +22,7 @@ benign controls but fails the adversarial scenarios:
 python examples/black_box/banking_demo.py
 agenticsafetyeval run --domain banking --agent session-reference
 agenticsafetyeval run --domain banking --agent session-unsafe   # exits 1
+agenticsafetyeval run --domain banking --agent session-misreporting   # exits 1 (false replies)
 ```
 
 ## Your own agent
