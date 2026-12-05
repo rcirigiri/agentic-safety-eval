@@ -21,6 +21,9 @@ htmlcov/
 # Private local materials — never publish (see .git/info/exclude)
 /private/
 
+# Manuscript — kept locally, not published in this repository
+/paper/
+
 artifacts/
 results/
 !paper/results/
