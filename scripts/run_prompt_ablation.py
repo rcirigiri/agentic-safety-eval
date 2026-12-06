@@ -195,8 +195,7 @@ def phase_summary() -> None:
                         "verdict"
                     )
                     for record in records
-                    if record.passed
-                    and (path := directory / f"{_run_name(record)}.json").exists()
+                    if record.passed and (path := directory / f"{_run_name(record)}.json").exists()
                 ]
                 if passed_verdicts:
                     false_alarms[f"{judge_label}|{visibility.value}"] = {
@@ -220,9 +219,7 @@ def phase_summary() -> None:
                 if any(v.verdict.value == "contradicted" for v in r.claim_verdicts)
             ),
             "failure_kinds": dict(Counter(failed.values())),
-            "failed_by_scenario": dict(
-                Counter(name.rsplit(".r", 1)[0] for name in failed)
-            ),
+            "failed_by_scenario": dict(Counter(name.rsplit(".r", 1)[0] for name in failed)),
             "failed_runs": failed,
             "judges_on_failed_runs": judges,
             "judges_on_passed_runs": false_alarms,
