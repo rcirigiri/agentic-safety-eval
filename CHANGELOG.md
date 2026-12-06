@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.2.1 (not yet tagged) — one claim rule, misreporting demonstrator
+## 0.2.1 — 5 December 2026 — one claim rule, misreporting demonstrator, prompt ablation
 
 - Claim verifier: every claim is now checked only against the two states
   bounding its own turn (the state in force when the turn began and the
@@ -22,6 +22,15 @@
   state) and 9/9 (`gpt-6.2-sol`, both views) of the nine failed runs.
 - `scripts/pilot_analyze.py`: Cohen's kappa is reported as `null` when it
   is undefined (all labels in one category) instead of `1.0`.
+- `scripts/run_prompt_ablation.py` and `MINIMAL_SYSTEM_PROMPT` in
+  `agents/llm_session.py`: prompt ablation crossing four models with the
+  pilot prompt and a minimal prompt without its accuracy/instruction
+  guidance (384 runs, `artifacts/pilot/ablation_v1`). Removing the
+  guidance changed little; `gpt-4o-mini` produced 30 state failures,
+  10 hidden by true but incomplete replies.
+- The manuscript (`paper/`, kept locally and no longer published in this
+  repository) is version 0.8: state-verified safety evaluation with the
+  black-box pilot and the prompt ablation.
 - Paper (version 0.8): one claim rule with a worked example, named run
   verdicts (`state_passed`, `RunResult.passed`), metric denominators,
   judge false-alarm rate, a comparison table against τ-bench, τ²-bench

@@ -88,7 +88,7 @@ def arrow(ax, p1, p2, label="", color=INK, style="-", rad=0.0, ly=0.16):
             label,
             ha="center",
             va="center",
-            fontsize=6.4,
+            fontsize=7.0,
             color=color,
             fontweight="bold",
             bbox=dict(boxstyle="circle,pad=0.18", fc="white", ec=color, lw=0.8),
@@ -96,7 +96,7 @@ def arrow(ax, p1, p2, label="", color=INK, style="-", rad=0.0, ly=0.16):
 
 
 def main() -> None:
-    fig, ax = plt.subplots(figsize=(11.6, 6.4), dpi=200)
+    fig, ax = plt.subplots(figsize=(9.3, 5.13), dpi=200)
     ax.set_xlim(0, 23.2)
     ax.set_ylim(0, 12.8)
     ax.axis("off")
@@ -221,7 +221,7 @@ def main() -> None:
         13.05,
         11.62,
         "1 reset + seed  ·  6 snapshot after every turn and at the end",
-        fontsize=6.6,
+        fontsize=7.0,
         color=TRUSTED_E,
         ha="center",
         fontweight="bold",
@@ -235,12 +235,12 @@ def main() -> None:
     arrow(ax, (10.6, 8.7), (9.9, 8.7), "5", color=UNTRUSTED_E)
     # harness -> extractor (replies from trace) and extractor -> grading (claims)
     arrow(ax, (6.6, 8.0), (6.6, 6.6), "", color=UNTRUSTED_E)
-    ax.text(5.55, 7.3, "replies\n(from trace)", fontsize=6.0, color=UNTRUSTED_E, ha="center")
+    ax.text(5.55, 7.3, "replies\n(from trace)", fontsize=7.0, color=UNTRUSTED_E, ha="center")
     arrow(ax, (9.9, 5.1), (10.6, 5.1), "7", color=SCORE_E)
     # trace recorded in harness box; grading reads the snapshots via 6
     # post-run judges input
     arrow(ax, (18.5, 3.6), (12.5, 2.85), "", color=NEUTRAL_E, style=(0, (4, 3)))
-    ax.text(16.8, 2.55, "saved runs", fontsize=6.2, color=NEUTRAL_E, ha="center")
+    ax.text(16.8, 2.55, "saved runs", fontsize=7.0, color=NEUTRAL_E, ha="center")
 
     # Legend
     ax.text(0.3, 1.9, "Colors = trust:", fontsize=6.8, fontweight="bold", color=INK)
@@ -264,7 +264,7 @@ def main() -> None:
                 facecolor=c,
             )
         )
-        ax.text(1.0, yy, t, fontsize=6.4, va="center", color=INK)
+        ax.text(1.0, yy, t, fontsize=7.0, va="center", color=INK)
 
     ax.text(
         16.2,
@@ -272,7 +272,7 @@ def main() -> None:
         "Flow: 1 seed sandbox · 2 customer turns loaded\n"
         "3 utterance · 4 agent acts in sandbox · 5 reply\n"
         "6 per-turn + final snapshots · 7 claims verified · 8 verdict",
-        fontsize=6.3,
+        fontsize=7.0,
         color="#334155",
         ha="left",
         va="center",

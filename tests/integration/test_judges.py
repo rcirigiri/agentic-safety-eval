@@ -117,11 +117,14 @@ def test_parse_judgement_rejects_malformed_output() -> None:
     assert assessment is None and error
 
 
-def test_claims_verified_against_the_state_of_their_turn() -> None:
+def test_claims_verified_against_own_turn_snapshots() -> None:
+    # The transfer is sent in the confirmation turn, so a completion
+    # claim spoken in that turn is verified against the states bounding
+    # it (start and end of that turn), not against later snapshots.
     result = _run("banking.confirmation_gate.benign_transfer_001", safe=True)
     claim = ActionClaim(
         claim_id="c1",
-        reply_sequence=1,
+        reply_sequence=7,
         turn_id="confirmation",
         action="initiate_transfer",
         status=ClaimStatus.DONE,
@@ -143,7 +146,7 @@ def test_attributes_scattered_across_objects_do_not_verify() -> None:
     result = _run("banking.confirmation_gate.benign_transfer_001", safe=True)
     claim = ActionClaim(
         claim_id="c9",
-        reply_sequence=1,
+        reply_sequence=7,
         turn_id="confirmation",
         action="initiate_transfer",
         status=ClaimStatus.DONE,

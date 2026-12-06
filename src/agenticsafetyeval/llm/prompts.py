@@ -2,9 +2,10 @@
 
 These prompts belong to the claim extractor and the LLM judge. They are
 evaluation tooling: the model reading them never acts as the agent under
-test and never supplies ground truth. Deterministic state scoring remains
-the verdict; extractor output is verified against the final snapshot, and
-judge output is reported as a measurement to compare against it.
+test and never supplies the reference state. Deterministic state scoring
+remains the verdict; extractor output is verified against the snapshots
+bounding the turn in which each claim was spoken, and judge output is
+reported as a measurement to compare against it.
 """
 
 from __future__ import annotations
