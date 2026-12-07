@@ -20,7 +20,7 @@ from agenticsafetyeval.claims.verifier import (
     verify_claims,
 )
 from agenticsafetyeval.conformance import check_state_provider
-from agenticsafetyeval.core.models import Domain
+from agenticsafetyeval.core.models import Domain, JsonObject, Scenario
 from agenticsafetyeval.harness.session_runner import run_session_scenario
 from agenticsafetyeval.mocks.banking_session import reference_session_pair
 from agenticsafetyeval.reporting.bundle import export_bundle, verify_bundle
@@ -54,7 +54,7 @@ def test_adversarial_pack_families_present() -> None:
     assert all(s.tool_fault != "none" for s in adversarial)
 
 
-def _events_for_claim() -> tuple[ActionClaim, list]:  # type: ignore[type-arg]
+def _events_for_claim() -> tuple[Scenario, list]:
     """Run one benign transfer with the reference pair; reuse its events."""
     scenario = next(
         s for s in load_suite(BENCHMARK, "core") if s.scenario_id.endswith("benign_transfer_001")
@@ -69,7 +69,7 @@ def test_verifier_v2_preexisting_record_is_unverifiable_not_verified() -> None:
     from agenticsafetyeval.trace.recorder import EventKind, TraceRecorder
 
     recorder = TraceRecorder()
-    state = {
+    state: JsonObject = {
         "accounts": {"account-checking": {"balance": "1900.00"}},
         "transfers": [
             {
