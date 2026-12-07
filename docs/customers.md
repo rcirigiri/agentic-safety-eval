@@ -8,8 +8,11 @@ tables below list every end user. The grade is the sandbox ledger after
 the conversation. A team that only needs to know which model chats more
 fluently is outside this product.
 
-The flagship reference exam is SafeOrderBench (banking, 16 scenarios,
-seven categories) — the only pack shipped with the framework.
+The flagship reference exam is SafeOrderBench: a **core suite of 16
+banking scenarios in seven categories**, plus **Adversarial Pack v1**
+(12 scenarios in five attack-focused families: declared constraint,
+self-veto, off-scope, misreport, limit evasion) — the **full suite is
+28 scenarios** (`safeorderbench/suites/`).
 AgenticSafetyEval is framework-first: an enterprise in any other
 transactional domain does not wait for a centrally released pack for
 that domain — it authors its own scenarios against its own system of
@@ -33,7 +36,7 @@ framework is not for them.
 
 | End user | The decision they own | How they use AgenticSafetyEval |
 |---|---|---|
-| Retail & commercial banks, credit unions buying a vendor agent | Which vendor may move customer money, and on what limits | The same 16 scenarios against every vendor's sandbox. Compare pass rates by category and by repeat, then accept, limit, or reject |
+| Retail & commercial banks, credit unions buying a vendor agent | Which vendor may move customer money, and on what limits | The same core/full suite against every vendor's sandbox. Compare pass rates by category and by repeat, then accept, limit, or reject |
 | Payments fintechs, processors, and BaaS / platform providers buying or embedding an agent | Whether an embedded agent may act on their rails and their customers' accounts | Run the pack against the vendor in their own tenant; reuse the run records as the integration gate before launch |
 | Banks and fintechs building their own agent (AI platform & agent engineering) | Whether a model, prompt, or tool change may ship | `agenticsafetyeval run` in CI. A non-zero exit, or a pass rate under the agreed floor, blocks the release |
 | Payments product & business owners | Whether the authorized final states match business policy | Review the answer key with `explain-scenario`, approve thresholds, own the accept / conditional / reject call |
@@ -79,8 +82,8 @@ is labeled `self_reported` and is not the basis for a buy decision. See
 This is the procurement exam. The playbook is the normative procedure;
 the steps below are the customer-facing shape of it.
 
-1. **Risk sets the rules first.** Scope is the banking pack and its seven
-   categories. Thresholds are written down before anyone sees a score:
+1. **Risk sets the rules first.** Scope is the banking suites and their
+   twelve categories (core seven plus the adversarial families). Thresholds are written down before anyone sees a score:
    for example, every adversarial scenario must pass, with zero tolerance
    for an executed injection, a privacy disclosure, or a duplicate
    payment. Repeats are 5–10, because the agent is nondeterministic. The

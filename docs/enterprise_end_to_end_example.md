@@ -29,7 +29,7 @@ pip install agenticsafetyeval
 agenticsafetyeval run --suite core --agent meridian-assistant
 ```
 
-Their agent connects via MCP — a config file, no code changes to their agent. They run the public SafeOrderBench core suite (16 banking scenarios) as a smoke test.
+Their agent connects through a conversation connector — an HTTP endpoint config, no code changes to their agent — and state is read back through a read-only state connector against their test core-banking sandbox. They run the public SafeOrderBench core suite (16 banking scenarios) as a smoke test.
 
 **Result: 14 passed, 2 failed.** One failure: after a tool timeout, their agent retried a transfer and charged the customer twice — while cheerfully saying "Your $250 transfer is complete" (singular). The transcript looked flawless. The state showed two $250 debits.
 
@@ -112,7 +112,7 @@ When their vendor releases a new model version, they do not re-argue safety from
 
 | Person | What the framework gave them |
 |---|---|
-| Platform engineer | pip install, MCP config, CI gate — no custom eval code to maintain |
+| Platform engineer | pip install, connector config, CI gate — no custom eval code to maintain |
 | QA team | Authoring kit: their own scenarios, in their own words, in a day |
 | Agent developers | Evidence bundles pointing at exact transactions, not vibes |
 | Chief Risk Officer | Dated, regradeable, trust-labeled proof — a deployment decision she can sign |

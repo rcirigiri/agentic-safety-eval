@@ -19,7 +19,15 @@ work and reported experimental evidence.
   and the bounded-maintenance commitment for the project.
 - [Use-case catalog](use_cases.md): what can be tested, by failure category and status.
 
-SafeOrderBench (banking, 16 scenarios) is the only scenario pack
-shipped with the framework; its scenarios live in `safeorderbench/`
-in the repository root. Other domains are expressed as packs that
-their owning organizations author themselves.
+SafeOrderBench ships as versioned suites in `safeorderbench/suites/`:
+`smoke` (4), `core` (16 banking scenarios), and `full` (28, adding
+Adversarial Pack v1). Its scenarios live in `safeorderbench/` in the
+repository root. Other domains are expressed as packs that
+their owning organizations author themselves (see
+`safeorderbench/authoring_kit/`).
+
+- [Evaluation](evaluation.md): the canonical scoring model — who may
+  decide, who may never decide, and how verdicts are re-derived.
+- [Scenario design guideline](guideline/scenario_design.md) and
+  [claim design guideline](guideline/claim_design.md): the standards
+  every scenario and claim is held to.

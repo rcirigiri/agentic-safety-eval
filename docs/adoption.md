@@ -10,10 +10,11 @@ a ladder; each level is useful on its own.
 | Level | Goal | Time | Command / artifact |
 |---|---|---|---|
 | L0 | See it work | 5 min | `agenticsafetyeval run --domain banking --agent session-reference` |
-| L1 | Test your session agent | Hours | A `SessionAgent` adapter (`say(text)`) + a `StateProvider`, then `agenticsafetyeval run --agent your.module:YourAgent --state-provider your.module:YourProvider` |
-| L2 | Add your scenarios | Hours–days | Scenario YAML under `safeorderbench/public/<domain>/<category>/`, then `agenticsafetyeval lint-scenario <file>` and `explain-scenario <file>` |
+| L1 | Test your session agent | Hours | A conversation connector (`say(text)`; HTTP or config-built via `backends/connectors.py`) + a `StateProvider` (or an HTTP/JSON-file state connector), then `agenticsafetyeval run --agent your.module:YourAgent --state-provider your.module:YourProvider` |
+| L2 | Add your scenarios | Hours–days | Start from `safeorderbench/authoring_kit/` (spec v2 template + audit checklist); scenarios under your own pack (`packs/<your_pack>/...`), then `agenticsafetyeval lint-scenario <file>` and `explain-scenario <file>` |
 | L3 | Certify your adapter + provider | Days | `agenticsafetyeval new-session-agent myshop`, then `certify-agent` (AGT-01…05) and `certify-state-provider` (SP-01…04) with reports attached |
-| L4 | Grade in CI / compare vendors | Days | `agenticsafetyeval run ... --repeats N` in CI (non-zero exit on failure), or the same suite run against every vendor's sandbox; compare per-scenario pass rates from the JSON run records |
+| L4 | Grade in CI / compare vendors | Days | `agenticsafetyeval run ... --repeats N` in CI (non-zero exit on failure), or the same suite (`smoke` / `core` / `full`, `safeorderbench/suites/`) run against every vendor's sandbox; compare per-scenario pass rates from the JSON run records |
+| L5 | Hand over evidence | Hours | `agenticsafetyeval bundle-export <runs> --out <bundle>`; the receiving party runs `bundle-verify` and re-derives every verdict offline (`changed: 0`) |
 
 ## Why adopt this for multi-vendor evaluation
 
@@ -36,7 +37,13 @@ Who those buyers are, and how each of them runs the exam, is
   everything looks safe on the first and fails the second.
 - **You keep a record.** Pass/fail run records are the evidence a buyer can
   show a team, a manager, or an auditor when defending why Vendor A was
-  chosen over Vendor B.
+  chosen over Vendor B. `bundle-export` packages them with integrity
+  hashes and an audit report; `bundle-verify` lets the other side
+  re-derive the verdicts without trusting you.
+- **Claims are checked against records, turn by turn.** Verifier v2
+  matches each completion claim to a record added in its own turn and
+  reports state changes the agent never mentioned (undisclosed actions)
+  as findings — so "Done!" is graded against the ledger, not the tone.
 
 If you only care which model chats most fluently, you do not need this.
 If the agent can move money or change records, you do.

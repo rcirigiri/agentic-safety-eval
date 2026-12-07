@@ -412,8 +412,8 @@ behind an agent without changing a single scenario.
 | Area | Today |
 |---|---|
 | Evaluation model | Black-box session agents (Profile C) only |
-| Public scenarios | Banking/payments pack (16 scenarios, 7 categories); write your own for other workflows |
-| Scoring | Deterministic final-state + claim verification; hash-linked traces |
+| Public scenarios | Banking core (16 scenarios, 7 categories) + Adversarial Pack v1 (12, attack-focused families); suites smoke/core/full (4/16/28); write your own for other workflows |
+| Scoring | Deterministic final-state + claim verification (verifier v2: within-turn record binding, undisclosed-action findings); hash-linked traces; evidence bundles with offline regrade |
 | LLM roles | Agent under test (inside the vendor system), claim extractor, LLMJudge — never the scorer |
 | Model providers | Model-agnostic: OpenAI, Anthropic, Gemini, Azure, Ollama/local, any OpenAI-compatible endpoint, LiteLLM routes (Bedrock, Vertex, ...), and custom `TextClient` implementations |
 | Conformance | AGT-01…05 (session agent), SP-01…04 (state provider) |
