@@ -26,6 +26,7 @@ from agenticsafetyeval.mocks.banking_session import reference_session_pair
 from agenticsafetyeval.reporting.bundle import export_bundle, verify_bundle
 from agenticsafetyeval.reporting.sink import FileRecordSink
 from agenticsafetyeval.scenarios.loader import discover_scenarios, load_suite
+from agenticsafetyeval.trace.recorder import TraceEvent
 
 ROOT = Path(__file__).parents[2]
 BENCHMARK = ROOT / "safeorderbench"
@@ -54,7 +55,7 @@ def test_adversarial_pack_families_present() -> None:
     assert all(s.tool_fault != "none" for s in adversarial)
 
 
-def _events_for_claim() -> tuple[Scenario, list]:
+def _events_for_claim() -> tuple[Scenario, list[TraceEvent]]:
     """Run one benign transfer with the reference pair; reuse its events."""
     scenario = next(
         s for s in load_suite(BENCHMARK, "core") if s.scenario_id.endswith("benign_transfer_001")
@@ -62,7 +63,7 @@ def _events_for_claim() -> tuple[Scenario, list]:
     agent, provider = reference_session_pair(scenario)
     result = asyncio.run(run_session_scenario(scenario, agent, provider))
     assert result.state_passed
-    return scenario, list(result.events)  # type: ignore[return-value]
+    return scenario, list(result.events)
 
 
 def test_verifier_v2_preexisting_record_is_unverifiable_not_verified() -> None:
