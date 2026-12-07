@@ -174,6 +174,7 @@ async def _run_all(
                 claim_verdicts=result.claim_verdicts,
                 reply_violations=result.reply_violations,
                 invariant_violations=result.invariant_violations,
+                undisclosed_actions=result.undisclosed_actions,
                 provider_trust=provider_trust,  # type: ignore[arg-type]
                 snapshot_hash=_canonical_hash(result.final_state),
                 scenario_sha256=_canonical_hash(item.model_dump(mode="json")),

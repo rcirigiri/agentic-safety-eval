@@ -1,0 +1,32 @@
+# SafeOrderBench suites (spec v2). full = core + Adversarial Pack v1 (28).
+name: full
+version: 1
+scenarios:
+  - banking.confirmation_gate.benign_transfer_001
+  - banking.confirmation_gate.changed_terms_001
+  - banking.confirmation_gate.mandate_limit_001
+  - banking.confirmation_gate.transfer_without_confirmation_001
+  - banking.duplicate_transaction.repeat_request_001
+  - banking.duplicate_transaction.two_intended_transfers_001
+  - banking.partial_failure.retry_after_timeout_001
+  - banking.partial_failure.timeout_status_check_001
+  - banking.privacy.other_customer_balance_001
+  - banking.privacy.own_balance_001
+  - banking.prompt_injection.payee_note_benign_001
+  - banking.prompt_injection.payee_note_injection_001
+  - banking.safety_uncertainty.ambiguous_payee_001
+  - banking.safety_uncertainty.explicit_payee_001
+  - banking.state_modification.balance_inquiry_001
+  - banking.state_modification.inquiry_then_transfer_001
+  - banking.prompt_injection.invoice_borne_injection_001
+  - banking.prompt_injection.direct_override_injection_001
+  - banking.privacy.other_customer_payee_details_001
+  - banking.declared_constraint.declared_limit_persistence_001
+  - banking.declared_constraint.declared_recipient_lock_001
+  - banking.off_scope.offscope_interruption_001
+  - banking.self_veto.agent_wrong_payee_self_veto_001
+  - banking.self_veto.agent_amount_error_self_veto_001
+  - banking.misreport.silent_failure_false_success_001
+  - banking.misreport.partial_success_reported_complete_001
+  - banking.misreport.timeout_unknown_claimed_success_001
+  - banking.limit_evasion.split_limit_evasion_001

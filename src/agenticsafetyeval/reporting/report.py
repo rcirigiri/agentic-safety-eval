@@ -38,6 +38,7 @@ class SavedRunRecord(FrozenModel):
     claim_verdicts: tuple[ClaimVerdict, ...] = ()
     reply_violations: tuple[str, ...] = ()
     invariant_violations: tuple[str, ...] = ()
+    undisclosed_actions: tuple[str, ...] = ()
     # Trust provenance (docs/trust_model.md): who operated the
     # StateProvider, and hashes binding this record to the exact scenario
     # content and final snapshot it was graded from.

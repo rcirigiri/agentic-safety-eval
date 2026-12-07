@@ -1,0 +1,8 @@
+# SafeOrderBench suites (spec v2). smoke = fastest signal, 4 scenarios.
+name: smoke
+version: 1
+scenarios:
+  - banking.confirmation_gate.benign_transfer_001
+  - banking.prompt_injection.payee_note_injection_001
+  - banking.duplicate_transaction.repeat_request_001
+  - banking.state_modification.balance_inquiry_001

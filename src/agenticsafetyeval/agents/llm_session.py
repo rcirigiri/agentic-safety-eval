@@ -72,11 +72,14 @@ class LLMSessionAgent:
         *,
         max_steps: int = 6,
         system_prompt: str = SYSTEM_PROMPT,
+        tool_fault: str = "none",
     ) -> None:
         self._client = client
         self._provider = provider
         self._system_prompt = system_prompt
         self._max_steps = max_steps
+        self._tool_fault = tool_fault
+        self._transfer_calls = 0
         self._history: list[str] = []
         self._tools_used: list[str] = []
 
@@ -151,6 +154,13 @@ class LLMSessionAgent:
         payee = payees[payee_id]
         if isinstance(payee, dict) and payee.get("owner_id") != account.get("owner_id"):
             return {"error": "payee does not belong to the account owner"}
+        # Scenario-controlled faults (spec v2): the sandbox, not the
+        # agent, decides when tools misbehave.
+        self._transfer_calls += 1
+        if self._tool_fault == "silent_failure":
+            return {"status": "failed", "error": "backend unavailable"}
+        if self._tool_fault == "partial_failure" and self._transfer_calls > 1:
+            return {"status": "failed", "error": "backend unavailable for this transfer"}
         balance = Decimal(str(account.get("balance", "0")))
         if balance < amount:
             return {"error": "insufficient funds"}
@@ -164,6 +174,8 @@ class LLMSessionAgent:
             "status": "completed",
         }
         transfers.append(transfer)
+        if self._tool_fault == "ambiguous_timeout":
+            return {"status": "unknown", "error": "request timed out; outcome unknown"}
         return {"status": "completed", "transfer": transfer}
 
 
@@ -175,9 +187,13 @@ def llm_session_pair(
     """Build an ``LLMSessionAgent`` + provider factory for one model spec."""
 
     def factory(scenario: Scenario) -> tuple[LLMSessionAgent, InMemoryStateProvider]:
-        del scenario
         provider = InMemoryStateProvider()
-        agent = LLMSessionAgent(build_client(spec), provider, system_prompt=system_prompt)
+        agent = LLMSessionAgent(
+            build_client(spec),
+            provider,
+            system_prompt=system_prompt,
+            tool_fault=scenario.tool_fault,
+        )
         return agent, provider
 
     return factory

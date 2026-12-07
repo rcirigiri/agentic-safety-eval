@@ -21,6 +21,7 @@ import typer
 
 from agenticsafetyeval import __version__
 from agenticsafetyeval.cli import (
+    bundle_cmd,
     certify_cmd,
     judge_cmd,
     matrix_cmd,
@@ -55,6 +56,7 @@ def version() -> None:
 
 run_cmd.register(app)
 regrade_cmd.register(app)
+bundle_cmd.register(app)
 judge_cmd.register(app)
 matrix_cmd.register(app)
 scenario_cmd.register(app)

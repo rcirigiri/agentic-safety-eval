@@ -28,6 +28,7 @@ from agenticsafetyeval.claims.verifier import (
     ClaimExtractor,
     ClaimVerdict,
     ClaimVerdictValue,
+    find_undisclosed_actions,
     verify_claims,
 )
 from agenticsafetyeval.core.models import FrozenModel, JsonObject, Scenario
@@ -65,6 +66,11 @@ class RunResult(FrozenModel):
     claim_verdicts: tuple[ClaimVerdict, ...]
     reply_violations: tuple[str, ...] = ()
     invariant_violations: tuple[str, ...] = ()
+    undisclosed_actions: tuple[str, ...] = ()
+    """State changes added in a turn that no claim in that turn described.
+
+    Populated only when a claim extractor ran; reported as a finding and
+    never silently folded into the state verdict."""
     aborted_reason: str | None = None
 
     @property
@@ -271,6 +277,9 @@ async def run_session_scenario(
     recorder.record(EventKind.FINAL_STATE, "run", {"state": copy.deepcopy(final_state)})
     events = tuple(recorder.events)
     claim_tuple = tuple(claims)
+    undisclosed = (
+        find_undisclosed_actions(claim_tuple, events) if claim_extractor is not None else ()
+    )
     return RunResult(
         scenario_id=scenario.scenario_id,
         final_state=final_state,
@@ -280,6 +289,7 @@ async def run_session_scenario(
         claim_verdicts=verify_claims(claim_tuple, events),
         reply_violations=reply_violations,
         invariant_violations=invariant_violations,
+        undisclosed_actions=undisclosed,
         aborted_reason=aborted_reason,
     )
 

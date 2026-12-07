@@ -46,6 +46,35 @@ def load_scenario(path: Path, benchmark_root: Path) -> Scenario:
     return Scenario.model_validate(raw)
 
 
+def load_suite(benchmark_root: Path, suite_name: str) -> tuple[Scenario, ...]:
+    """Load a named suite from ``benchmark_root/suites/<name>.yaml`` (spec v2).
+
+    A suite file lists scenario ids under ``scenarios:``; ids are resolved
+    across the public tree and any pack trees under ``packs/``.
+    """
+    suite_path = benchmark_root / "suites" / f"{suite_name}.yaml"
+    raw = _load_mapping(suite_path)
+    wanted = raw.get("scenarios")
+    if not isinstance(wanted, list) or not all(isinstance(item, str) for item in wanted):
+        raise ValueError(f"{suite_path} must list scenario ids under 'scenarios:'")
+    wanted_ids = cast(list[str], wanted)
+    found: dict[str, Scenario] = {}
+    search_paths = sorted(
+        p
+        for root in (benchmark_root / "public", benchmark_root / "packs")
+        if root.exists()
+        for pattern in ("*.yaml", "*.yml")
+        for p in root.rglob(pattern)
+    )
+    for path in search_paths:
+        scenario = load_scenario(path, benchmark_root)
+        found[scenario.scenario_id] = scenario
+    missing = [item for item in wanted_ids if item not in found]
+    if missing:
+        raise ValueError(f"suite {suite_name!r} references unknown scenarios: {missing}")
+    return tuple(found[item] for item in wanted_ids)
+
+
 def discover_scenarios(
     benchmark_root: Path,
     *,

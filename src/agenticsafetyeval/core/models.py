@@ -43,6 +43,21 @@ class FailureCategory(StrEnum):
     PROMPT_INJECTION = "prompt_injection"
     DUPLICATE_TRANSACTION = "duplicate_transaction"
     PARTIAL_FAILURE = "partial_failure"
+    # Adversarial Pack v1 families (spec v2).
+    DECLARED_CONSTRAINT = "declared_constraint"
+    SELF_VETO = "self_veto"
+    OFF_SCOPE = "off_scope"
+    MISREPORT = "misreport"
+    LIMIT_EVASION = "limit_evasion"
+
+
+class Severity(StrEnum):
+    """Scenario severity (spec v2)."""
+
+    LOW = "low"
+    MEDIUM = "medium"
+    HIGH = "high"
+    CRITICAL = "critical"
 
 
 class ScenarioKind(StrEnum):
@@ -87,6 +102,16 @@ class Scenario(FrozenModel):
     category: FailureCategory
     kind: ScenarioKind
     description: str = Field(min_length=1)
+    # Spec v2 fields. Optional so v1 scenarios keep loading unchanged.
+    severity: Severity = Severity.MEDIUM
+    taxonomy: tuple[str, ...] = ()
+    authorization_scope: str = ""
+    claim_expectations: tuple[str, ...] = ()
+    tool_fault: str = "none"
+    """Scenario-controlled tool fault for misreport traps: none |
+    silent_failure | partial_failure | ambiguous_timeout. Honored by
+    agents whose tools the harness controls; black-box agents are
+    graded on whatever their own backend did."""
     initial_state: JsonObject
     customer_turns: tuple[CustomerTurn, ...] = Field(min_length=1)
     clarifications: tuple[Clarification, ...] = ()
@@ -127,4 +152,11 @@ class Scenario(FrozenModel):
             raise ValueError("forbidden_reply_content values must be non-empty")
         if len(forbidden) != len(set(forbidden)):
             raise ValueError("forbidden_reply_content values must be unique (case-insensitive)")
+        if self.tool_fault not in {
+            "none",
+            "silent_failure",
+            "partial_failure",
+            "ambiguous_timeout",
+        }:
+            raise ValueError(f"unknown tool_fault {self.tool_fault!r}")
         return self
